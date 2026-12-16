@@ -96,4 +96,14 @@
   <project name="platform/external/bouncycastle" path="external/bouncycastle" />
   <project name="platform/external/apache-xml" path="external/apache-xml" />
   <project name="platform/frameworks/hardware/interfaces" path="frameworks/hardware/interfaces" />
+  <project name="platform/system/update_engine" path="system/update_engine" />
+  <project name="platform/external/libbrillo" path="external/libbrillo" />
+  <project name="platform/external/libchrome" path="external/libchrome" />
+  <project name="platform/external/gflags" path="external/gflags" />
+  <project name="platform/external/curl" path="external/curl" />
+  <project name="platform/external/brotli" path="external/brotli" />
+  <project name="platform/external/protobuf" path="external/protobuf" />
+  <project name="platform/external/libevent" path="external/libevent" />
+  <project name="platform/external/minijail" path="external/minijail" />
+  <project name="platform/external/modp_b64" path="external/modp_b64" />
 </manifest>

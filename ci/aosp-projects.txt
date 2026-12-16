@@ -84,3 +84,13 @@ external/okhttp
 external/bouncycastle
 external/apache-xml
 frameworks/hardware/interfaces
+system/update_engine
+external/libbrillo
+external/libchrome
+external/gflags
+external/curl
+external/brotli
+external/protobuf
+external/libevent
+external/minijail
+external/modp_b64
