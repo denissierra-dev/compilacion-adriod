@@ -53,3 +53,4 @@ packages/modules/NeuralNetworks
 device/generic/goldfish
 system/librustutils
 external/wireless-regdb
+frameworks/av

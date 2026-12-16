@@ -18,6 +18,7 @@
     <linkfile src="bootstrap.bash" dest="bootstrap.bash" />
   </project>
   <project name="platform/frameworks/base" path="frameworks/base" />
+  <project name="platform/frameworks/av" path="frameworks/av" />
   <project name="platform/frameworks/native" path="frameworks/native" />
   <project name="platform/hardware/interfaces" path="hardware/interfaces" />
   <project name="platform/hardware/libhardware" path="hardware/libhardware" />
