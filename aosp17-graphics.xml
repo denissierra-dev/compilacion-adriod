@@ -86,4 +86,5 @@
   <project name="platform/packages/modules/Wifi" path="packages/modules/Wifi" />
   <project name="platform/art" path="art" />
   <project name="platform/tools/test/desktop/mobly" path="tools/test/desktop/mobly" />
+  <project name="platform/external/elfutils" path="external/elfutils" />
 </manifest>
