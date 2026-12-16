@@ -77,3 +77,6 @@ tools/test/desktop/mobly
 external/elfutils
 frameworks/libs/systemui
 external/perfetto
+packages/modules/Media
+frameworks/opt/car/services
+libcore

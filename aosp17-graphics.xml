@@ -89,4 +89,7 @@
   <project name="platform/external/elfutils" path="external/elfutils" />
   <project name="platform/frameworks/libs/systemui" path="frameworks/libs/systemui" />
   <project name="platform/external/perfetto" path="external/perfetto" />
+  <project name="platform/packages/modules/Media" path="packages/modules/Media" />
+  <project name="platform/frameworks/opt/car/services" path="frameworks/opt/car/services" />
+  <project name="platform/libcore" path="libcore" />
 </manifest>
