@@ -70,3 +70,7 @@ packages/modules/NetworkStack
 system/fs/fs_mgr
 external/skia
 frameworks/libs/modules-utils
+external/erofs-utils
+packages/modules/Wifi
+art
+tools/test/desktop/mobly

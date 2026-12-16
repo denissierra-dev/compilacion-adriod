@@ -82,4 +82,8 @@
   <project name="platform/system/fs/fs_mgr" path="system/fs/fs_mgr" />
   <project name="platform/external/skia" path="external/skia" />
   <project name="platform/frameworks/libs/modules-utils" path="frameworks/libs/modules-utils" />
+  <project name="platform/external/erofs-utils" path="external/erofs-utils" />
+  <project name="platform/packages/modules/Wifi" path="packages/modules/Wifi" />
+  <project name="platform/art" path="art" />
+  <project name="platform/tools/test/desktop/mobly" path="tools/test/desktop/mobly" />
 </manifest>
