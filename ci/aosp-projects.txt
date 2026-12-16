@@ -17,6 +17,8 @@ system/logging
 system/sepolicy
 system/tools/aidl
 system/tools/hidl
+system/tools/xsdc
+system/hardware/interfaces
 external/minigbm
 external/libdrm
 external/abseil-cpp

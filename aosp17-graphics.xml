@@ -29,6 +29,8 @@
   <project name="platform/system/sepolicy" path="system/sepolicy" />
   <project name="platform/system/tools/aidl" path="system/tools/aidl" />
   <project name="platform/system/tools/hidl" path="system/tools/hidl" />
+  <project name="platform/system/tools/xsdc" path="system/tools/xsdc" />
+  <project name="platform/system/hardware/interfaces" path="system/hardware/interfaces" />
   <project name="platform/external/minigbm" path="external/minigbm" />
   <project name="platform/external/libdrm" path="external/libdrm" />
   <project name="platform/external/abseil-cpp" path="external/abseil-cpp" />
