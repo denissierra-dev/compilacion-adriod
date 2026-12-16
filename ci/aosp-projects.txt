@@ -21,6 +21,7 @@ external/libdrm
 external/abseil-cpp
 external/boringssl
 external/expat
+external/golang-protobuf
 external/lz4
 external/selinux
 external/zlib
