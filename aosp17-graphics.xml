@@ -88,4 +88,5 @@
   <project name="platform/tools/test/desktop/mobly" path="tools/test/desktop/mobly" />
   <project name="platform/external/elfutils" path="external/elfutils" />
   <project name="platform/frameworks/libs/systemui" path="frameworks/libs/systemui" />
+  <project name="platform/external/perfetto" path="external/perfetto" />
 </manifest>
