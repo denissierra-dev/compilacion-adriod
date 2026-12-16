@@ -62,7 +62,7 @@ jobs:
             exit 70
           fi
 
-      - name: Install repo launcher and selectively sync Android 17 sources
+      - name: Install repo launcher and initialize selective Android 17 checkout
         shell: bash
         run: |
           set -euo pipefail
@@ -83,9 +83,30 @@ jobs:
             MANIFEST=aosp17-graphics-hwc.xml
           fi
           echo "repo_sync_jobs=$JOBS; cpu=$CPU_COUNT; MemAvailableKiB=$MEM_KIB; manifest=$MANIFEST"
+          echo "REPO_JOBS=$JOBS" >> "$GITHUB_ENV"
           repo init -u https://github.com/denissierra-dev/compilacion-adriod.git \
             -b main -m "$MANIFEST" --depth=1
-          repo sync -j"$JOBS" --no-clone-bundle --no-tags 2>&1 | tee "$GITHUB_WORKSPACE/repo-sync.log"
+
+      - name: Restore official Android source object cache
+        id: source-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/aosp17/src/.repo/project-objects
+          key: aosp17-repo-${{ env.AOSP_REVISION }}-v1
+
+      - name: Selectively sync required Android 17 sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$AOSP_TOP/bin:$PATH"
+          cd "$AOSP_TOP/src"
+          df -hT "$RUNNER_TEMP"
+          BEFORE=$(du -sb .repo 2>/dev/null | awk '{print $1}')
+          START=$(date +%s)
+          repo sync -j"$REPO_JOBS" --no-clone-bundle --no-tags 2>&1 | tee "$GITHUB_WORKSPACE/repo-sync.log"
+          ELAPSED=$(( $(date +%s) - START ))
+          AFTER=$(du -sb .repo | awk '{print $1}')
+          echo "sync_elapsed_seconds=$ELAPSED; repo_metadata_delta_bytes=$((AFTER - BEFORE))"
           repo manifest -r > "$GITHUB_WORKSPACE/manifest-resolved.xml"
           mkdir -p device/khaje/a23
           cp -a "$GITHUB_WORKSPACE/device/khaje/a23/." device/khaje/a23/
@@ -98,6 +119,14 @@ jobs:
             echo 'Less than 3 GiB remain after selective sync; refusing to begin build.' >&2
             exit 71
           fi
+
+      - name: Save official Android source object cache
+        if: success() && steps.source-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/aosp17/src/.repo/project-objects
+          key: aosp17-repo-${{ env.AOSP_REVISION }}-v1
 
       - name: Restore Soong incremental intermediates
         uses: actions/cache/restore@v4

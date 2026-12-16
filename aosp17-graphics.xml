@@ -2,9 +2,19 @@
 <manifest>
   <remote name="aosp" fetch="https://android.googlesource.com/" />
   <default remote="aosp" revision="refs/tags/android-vts-17.2_r1" sync-j="2" />
-  <project name="platform/build" path="build/make" />
+  <project name="platform/build" path="build/make">
+    <linkfile src="CleanSpec.mk" dest="build/CleanSpec.mk" />
+    <linkfile src="buildspec.mk.default" dest="build/buildspec.mk.default" />
+    <linkfile src="core" dest="build/core" />
+    <linkfile src="envsetup.sh" dest="build/envsetup.sh" />
+    <linkfile src="target" dest="build/target" />
+    <linkfile src="tools" dest="build/tools" />
+  </project>
   <project name="platform/build/blueprint" path="build/blueprint" />
-  <project name="platform/build/soong" path="build/soong" />
+  <project name="platform/build/soong" path="build/soong">
+    <linkfile src="root.bp" dest="Android.bp" />
+    <linkfile src="bootstrap.bash" dest="bootstrap.bash" />
+  </project>
   <project name="platform/frameworks/base" path="frameworks/base" />
   <project name="platform/frameworks/native" path="frameworks/native" />
   <project name="platform/hardware/interfaces" path="hardware/interfaces" />
