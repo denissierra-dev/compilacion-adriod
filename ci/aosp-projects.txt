@@ -19,6 +19,7 @@ system/tools/aidl
 system/tools/hidl
 system/tools/xsdc
 system/hardware/interfaces
+test/app_compat/csuite
 external/minigbm
 external/libdrm
 external/abseil-cpp
