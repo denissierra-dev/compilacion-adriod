@@ -25,6 +25,9 @@
   <project name="platform/system/apex" path="system/apex" />
   <project name="platform/system/keymaster" path="system/keymaster" />
   <project name="platform/cts" path="cts" />
+  <project name="device/google/cuttlefish" path="device/google/cuttlefish" />
+  <project name="platform/packages/modules/common" path="packages/modules/common" />
+  <project name="platform/packages/modules/NeuralNetworks" path="packages/modules/NeuralNetworks" />
   <project name="platform/prebuilts/rust" path="prebuilts/rust" />
   <project name="platform/prebuilts/rust-toolchain/linux-x86" path="prebuilts/rust-toolchain/linux-x86" />
   <project name="platform/system/libbase" path="system/libbase" />
