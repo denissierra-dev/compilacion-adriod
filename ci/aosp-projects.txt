@@ -59,6 +59,7 @@ packages/modules/Virtualization
 external/mesa3d
 external/wpa_supplicant_8
 tools/lint_checks
+tools/platform-compat
 packages/services/Car
 packages/modules/Connectivity
 system/extras
