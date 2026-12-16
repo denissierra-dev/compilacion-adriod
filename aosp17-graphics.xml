@@ -70,4 +70,7 @@
   <project name="platform/external/mesa3d" path="external/mesa3d" />
   <project name="platform/external/wpa_supplicant_8" path="external/wpa_supplicant_8" />
   <project name="platform/tools/lint_checks" path="tools/lint_checks" />
+  <project name="platform/packages/services/Car" path="packages/services/Car" />
+  <project name="platform/packages/modules/Connectivity" path="packages/modules/Connectivity" />
+  <project name="platform/system/extras" path="system/extras" />
 </manifest>
