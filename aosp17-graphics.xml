@@ -66,4 +66,8 @@
   <project name="platform/prebuilts/siso" path="prebuilts/siso" />
   <project name="kernel/configs" path="kernel/configs" />
   <project name="toolchain/pgo-profiles" path="toolchain/pgo-profiles" />
+  <project name="platform/packages/modules/Virtualization" path="packages/modules/Virtualization" />
+  <project name="platform/external/mesa3d" path="external/mesa3d" />
+  <project name="platform/external/wpa_supplicant_8" path="external/wpa_supplicant_8" />
+  <project name="platform/tools/lint_checks" path="tools/lint_checks" />
 </manifest>

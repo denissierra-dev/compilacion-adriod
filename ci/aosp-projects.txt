@@ -54,3 +54,7 @@ device/generic/goldfish
 system/librustutils
 external/wireless-regdb
 frameworks/av
+packages/modules/Virtualization
+external/mesa3d
+external/wpa_supplicant_8
+tools/lint_checks
