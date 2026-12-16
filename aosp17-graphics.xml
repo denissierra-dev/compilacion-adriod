@@ -22,6 +22,11 @@
   <project name="platform/hardware/interfaces" path="hardware/interfaces" />
   <project name="platform/hardware/libhardware" path="hardware/libhardware" />
   <project name="platform/system/core" path="system/core" />
+  <project name="platform/system/apex" path="system/apex" />
+  <project name="platform/system/keymaster" path="system/keymaster" />
+  <project name="platform/cts" path="cts" />
+  <project name="platform/prebuilts/rust" path="prebuilts/rust" />
+  <project name="platform/prebuilts/rust-toolchain/linux-x86" path="prebuilts/rust-toolchain/linux-x86" />
   <project name="platform/system/libbase" path="system/libbase" />
   <project name="platform/system/libfmq" path="system/libfmq" />
   <project name="platform/system/libhidl" path="system/libhidl" />

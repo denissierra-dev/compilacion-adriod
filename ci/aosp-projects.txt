@@ -42,3 +42,8 @@ prebuilts/jdk/jdk21
 prebuilts/siso
 kernel/configs
 toolchain/pgo-profiles
+system/apex
+system/keymaster
+cts
+prebuilts/rust
+prebuilts/rust-toolchain/linux-x86
