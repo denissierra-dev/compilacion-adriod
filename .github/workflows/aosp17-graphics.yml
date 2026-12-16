@@ -147,7 +147,7 @@ jobs:
           if (( CPU_COUNT >= 4 && MEM_KIB >= 12582912 )); then JOBS=4; fi
           echo "soong_jobs=$JOBS; cpu=$CPU_COUNT; MemAvailableKiB=$MEM_KIB"
           source build/envsetup.sh
-          lunch aosp_a23-userdebug
+          lunch aosp_a23-trunk_staging-userdebug
           case "$BUILD_TARGET" in
             allocator)
               m -j"$JOBS" android.hardware.graphics.allocator-service.minigbm
