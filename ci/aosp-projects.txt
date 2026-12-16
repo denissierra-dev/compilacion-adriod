@@ -24,6 +24,7 @@ external/expat
 external/golang-protobuf
 external/lz4
 external/selinux
+external/pogreb
 external/zlib
 prebuilts/build-tools
 prebuilts/clang/host/linux-x86
