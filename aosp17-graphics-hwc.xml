@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <include name="aosp17-graphics.xml" />
+  <project name="platform/external/drm_hwcomposer" path="external/drm_hwcomposer" />
+</manifest>

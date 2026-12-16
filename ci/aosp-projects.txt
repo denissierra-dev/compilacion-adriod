@@ -1,0 +1,30 @@
+# Project paths from the official android-vts-17.2_r1 manifest.
+# `external/drm_hwcomposer` is added only for the HWC target.
+build/make
+build/blueprint
+build/soong
+frameworks/base
+frameworks/native
+hardware/interfaces
+hardware/libhardware
+system/core
+system/libbase
+system/libfmq
+system/libhidl
+system/libhwbinder
+system/logging
+system/sepolicy
+system/tools/aidl
+system/tools/hidl
+external/minigbm
+external/libdrm
+external/abseil-cpp
+external/boringssl
+external/expat
+external/lz4
+external/selinux
+external/zlib
+prebuilts/build-tools
+prebuilts/clang/host/linux-x86
+prebuilts/go/linux-x86
+prebuilts/jdk/jdk21

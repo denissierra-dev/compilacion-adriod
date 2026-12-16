@@ -1,0 +1,186 @@
+name: AOSP 17 graphics HALs
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: HAL stage to build
+        type: choice
+        required: true
+        default: allocator
+        options:
+          - allocator
+          - mapper
+          - hwc
+          - all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aosp17-graphics-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      AOSP_REVISION: android-vts-17.2_r1
+      BUILD_TARGET: ${{ inputs.target }}
+      AOSP_TOP: ${{ runner.temp }}/aosp17
+    steps:
+      - name: Checkout build recipe only
+        uses: actions/checkout@v4
+
+      - name: Measure runner and reclaim unrelated preinstalled SDK space
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '=== Runner resources before cleanup ==='
+          nproc
+          free -h
+          df -hT "$RUNNER_TEMP"
+          grep -E 'MemTotal|MemAvailable|SwapTotal|SwapFree' /proc/meminfo
+          # This disposable runner's preinstalled Android SDK is unrelated to
+          # Soong's source-built platform tools. Leave the system and toolcache intact.
+          if [[ -d /usr/local/lib/android/sdk ]]; then
+            sudo rm -rf /usr/local/lib/android/sdk
+          fi
+          echo '=== Runner resources after cleanup ==='
+          df -hT "$RUNNER_TEMP"
+          FREE_KIB=$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
+          FREE_GIB=$((FREE_KIB / 1024 / 1024))
+          echo "free_gib=$FREE_GIB"
+          # Selective platform source plus one native HAL build needs headroom
+          # for checkout, Soong intermediates and downloadable artifacts.
+          if (( FREE_GIB < 18 )); then
+            echo "Runner has ${FREE_GIB} GiB free; require at least 18 GiB before repo sync." >&2
+            exit 70
+          fi
+
+      - name: Install repo launcher and selectively sync Android 17 sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$AOSP_TOP/bin"
+          curl --fail --location --retry 5 --retry-delay 3 \
+            https://storage.googleapis.com/git-repo-downloads/repo \
+            -o "$AOSP_TOP/bin/repo"
+          chmod 0755 "$AOSP_TOP/bin/repo"
+          export PATH="$AOSP_TOP/bin:$PATH"
+          mkdir -p "$AOSP_TOP/src"
+          cd "$AOSP_TOP/src"
+          JOBS=2
+          MEM_KIB=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
+          CPU_COUNT=$(nproc)
+          if (( CPU_COUNT >= 4 && MEM_KIB >= 12582912 )); then JOBS=4; fi
+          MANIFEST=aosp17-graphics.xml
+          if [[ "$BUILD_TARGET" == hwc || "$BUILD_TARGET" == all ]]; then
+            MANIFEST=aosp17-graphics-hwc.xml
+          fi
+          echo "repo_sync_jobs=$JOBS; cpu=$CPU_COUNT; MemAvailableKiB=$MEM_KIB; manifest=$MANIFEST"
+          repo init -u https://github.com/denissierra-dev/compilacion-adriod.git \
+            -b main -m "$MANIFEST" --depth=1
+          repo sync -j"$JOBS" --no-clone-bundle --no-tags 2>&1 | tee "$GITHUB_WORKSPACE/repo-sync.log"
+          repo manifest -r > "$GITHUB_WORKSPACE/manifest-resolved.xml"
+          mkdir -p device/khaje/a23
+          cp -a "$GITHUB_WORKSPACE/device/khaje/a23/." device/khaje/a23/
+          echo '=== Repository sizes ==='
+          du -sh build/make build/blueprint build/soong hardware/interfaces \
+            external/minigbm prebuilts/clang/host/linux-x86 prebuilts/build-tools
+          df -hT "$RUNNER_TEMP"
+          FREE_KIB=$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
+          if (( FREE_KIB < 3145728 )); then
+            echo 'Less than 3 GiB remain after selective sync; refusing to begin build.' >&2
+            exit 71
+          fi
+
+      - name: Restore Soong incremental intermediates
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/aosp17/src/out/soong/.intermediates
+          key: aosp17-soong-${{ env.AOSP_REVISION }}-${{ github.run_id }}
+          restore-keys: |
+            aosp17-soong-${{ env.AOSP_REVISION }}-
+
+      - name: Build selected real AOSP graphics HAL modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$AOSP_TOP/src"
+          JOBS=2
+          MEM_KIB=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
+          CPU_COUNT=$(nproc)
+          if (( CPU_COUNT >= 4 && MEM_KIB >= 12582912 )); then JOBS=4; fi
+          echo "soong_jobs=$JOBS; cpu=$CPU_COUNT; MemAvailableKiB=$MEM_KIB"
+          source build/envsetup.sh
+          lunch aosp_a23-userdebug
+          case "$BUILD_TARGET" in
+            allocator)
+              m -j"$JOBS" android.hardware.graphics.allocator-service.minigbm
+              ;;
+            mapper)
+              m -j"$JOBS" mapper.minigbm
+              ;;
+            hwc)
+              m -j"$JOBS" android.hardware.graphics.composer3-service.drm
+              ;;
+            all)
+              m -j"$JOBS" android.hardware.graphics.allocator-service.minigbm
+              m -j"$JOBS" mapper.minigbm
+              m -j"$JOBS" android.hardware.graphics.composer3-service.drm
+              ;;
+            *) echo "Unknown target: $BUILD_TARGET" >&2; exit 64 ;;
+          esac 2>&1 | tee "$GITHUB_WORKSPACE/soong-build.log"
+
+      - name: Save Soong incremental intermediates
+        if: always() && hashFiles('**/soong-build.log') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/aosp17/src/out/soong/.intermediates
+          key: aosp17-soong-${{ env.AOSP_REVISION }}-${{ github.run_id }}
+
+      - name: Collect ARM64 products and checksums
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          ART="$GITHUB_WORKSPACE/artifacts"
+          mkdir -p "$ART/bin" "$ART/intermediates"
+          TOP="$AOSP_TOP/src"
+          find "$TOP/out/target/product/a23/vendor/bin/hw" \
+            -maxdepth 1 -type f -name '*graphics*' -exec cp -a {} "$ART/bin/" \; 2>/dev/null || true
+          find "$TOP/out/soong/.intermediates/external/minigbm" \
+            -type f \( -name 'android.hardware.graphics.allocator-service.minigbm' \
+            -o -name 'mapper.minigbm.so' \) -exec cp -a --parents {} "$ART/intermediates/" \; 2>/dev/null || true
+          {
+            echo "revision=$AOSP_REVISION"
+            echo "target=$BUILD_TARGET"
+            echo "run_id=$GITHUB_RUN_ID"
+            echo "runner=$(uname -a)"
+            nproc
+            free -h
+            df -hT "$RUNNER_TEMP"
+          } > "$ART/runner-resources.txt"
+          : > "$ART/build-input-logs.SHA256SUMS"
+          for INPUT in "$GITHUB_WORKSPACE/manifest-resolved.xml" \
+            "$GITHUB_WORKSPACE/repo-sync.log" "$GITHUB_WORKSPACE/soong-build.log"; do
+            if [[ -f "$INPUT" ]]; then sha256sum "$INPUT" >> "$ART/build-input-logs.SHA256SUMS"; fi
+          done
+          find "$ART" -type f ! -name 'SHA256SUMS' \
+            ! -name 'build-input-logs.SHA256SUMS' -print0 | sort -z \
+            | xargs -0 -r sha256sum > "$ART/SHA256SUMS"
+
+      - name: Upload logs, resolved manifest and ARM64 outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aosp17-${{ inputs.target }}-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            repo-sync.log
+            soong-build.log
+            manifest-resolved.xml
+            artifacts/
