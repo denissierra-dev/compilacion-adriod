@@ -28,10 +28,13 @@ jobs:
     env:
       AOSP_REVISION: android-vts-17.2_r1
       BUILD_TARGET: ${{ inputs.target }}
-      AOSP_TOP: ${{ runner.temp }}/aosp17
     steps:
       - name: Checkout build recipe only
         uses: actions/checkout@v4
+
+      - name: Set temporary source workspace
+        shell: bash
+        run: echo "AOSP_TOP=$RUNNER_TEMP/aosp17" >> "$GITHUB_ENV"
 
       - name: Measure runner and reclaim unrelated preinstalled SDK space
         shell: bash
