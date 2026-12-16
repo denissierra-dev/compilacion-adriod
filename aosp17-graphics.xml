@@ -80,4 +80,6 @@
   <project name="platform/external/cronet" path="external/cronet" />
   <project name="platform/packages/modules/NetworkStack" path="packages/modules/NetworkStack" />
   <project name="platform/system/fs/fs_mgr" path="system/fs/fs_mgr" />
+  <project name="platform/external/skia" path="external/skia" />
+  <project name="platform/frameworks/libs/modules-utils" path="frameworks/libs/modules-utils" />
 </manifest>

@@ -68,3 +68,5 @@ system/bpf
 external/cronet
 packages/modules/NetworkStack
 system/fs/fs_mgr
+external/skia
+frameworks/libs/modules-utils
