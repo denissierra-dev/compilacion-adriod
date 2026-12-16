@@ -73,4 +73,7 @@
   <project name="platform/packages/services/Car" path="packages/services/Car" />
   <project name="platform/packages/modules/Connectivity" path="packages/modules/Connectivity" />
   <project name="platform/system/extras" path="system/extras" />
+  <project name="platform/system/netd" path="system/netd" />
+  <project name="platform/packages/modules/DnsResolver" path="packages/modules/DnsResolver" />
+  <project name="platform/packages/apps/DocumentsUI" path="packages/apps/DocumentsUI" />
 </manifest>
