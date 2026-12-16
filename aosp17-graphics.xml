@@ -92,4 +92,7 @@
   <project name="platform/packages/modules/Media" path="packages/modules/Media" />
   <project name="platform/frameworks/opt/car/services" path="frameworks/opt/car/services" />
   <project name="platform/libcore" path="libcore" />
+  <project name="platform/external/okhttp" path="external/okhttp" />
+  <project name="platform/external/bouncycastle" path="external/bouncycastle" />
+  <project name="platform/external/apache-xml" path="external/apache-xml" />
 </manifest>

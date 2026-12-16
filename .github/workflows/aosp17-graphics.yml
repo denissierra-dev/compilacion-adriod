@@ -9,6 +9,7 @@ on:
         required: true
         default: allocator
         options:
+          - graph
           - allocator
           - mapper
           - hwc
@@ -139,7 +140,7 @@ jobs:
           restore-keys: |
             aosp17-soong-${{ env.AOSP_REVISION }}-
 
-      - name: Build selected real AOSP graphics HAL modules
+      - name: Resolve Soong module graph or build selected HALs
         shell: bash
         run: |
           set -euo pipefail
@@ -152,6 +153,11 @@ jobs:
           source build/envsetup.sh
           lunch aosp_a23-trunk_staging-userdebug
           case "$BUILD_TARGET" in
+            graph)
+              # Generate and validate the full Soong graph only. Do not build
+              # allocator, mapper, HWC or native product artifacts in this stage.
+              m -j"$JOBS" nothing
+              ;;
             allocator)
               m -j"$JOBS" android.hardware.graphics.allocator-service.minigbm
               ;;

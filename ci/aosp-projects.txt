@@ -80,3 +80,6 @@ external/perfetto
 packages/modules/Media
 frameworks/opt/car/services
 libcore
+external/okhttp
+external/bouncycastle
+external/apache-xml
