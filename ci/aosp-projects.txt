@@ -83,3 +83,4 @@ libcore
 external/okhttp
 external/bouncycastle
 external/apache-xml
+frameworks/hardware/interfaces
