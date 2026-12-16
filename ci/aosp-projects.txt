@@ -50,3 +50,5 @@ prebuilts/rust-toolchain/linux-x86
 device/google/cuttlefish
 packages/modules/common
 packages/modules/NeuralNetworks
+device/generic/goldfish
+system/librustutils
