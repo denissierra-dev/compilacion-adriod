@@ -33,10 +33,12 @@
   <project name="platform/external/abseil-cpp" path="external/abseil-cpp" />
   <project name="platform/external/boringssl" path="external/boringssl" />
   <project name="platform/external/expat" path="external/expat" />
+  <project name="platform/external/go-cmp" path="external/go-cmp" />
   <project name="platform/external/golang-protobuf" path="external/golang-protobuf" />
   <project name="platform/external/lz4" path="external/lz4" />
   <project name="platform/external/selinux" path="external/selinux" />
   <project name="platform/external/pogreb" path="external/pogreb" />
+  <project name="platform/external/starlark-go" path="external/starlark-go" />
   <project name="platform/external/zlib" path="external/zlib" />
   <project name="platform/prebuilts/build-tools" path="prebuilts/build-tools" />
   <project name="platform/prebuilts/clang/host/linux-x86" path="prebuilts/clang/host/linux-x86" />

@@ -92,7 +92,10 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/aosp17/src/.repo/project-objects
-          key: aosp17-repo-${{ env.AOSP_REVISION }}-v1
+          key: aosp17-repo-${{ env.AOSP_REVISION }}-${{ hashFiles('aosp17-graphics*.xml', 'ci/aosp-projects.txt') }}
+          restore-keys: |
+            aosp17-repo-${{ env.AOSP_REVISION }}-v1
+            aosp17-repo-${{ env.AOSP_REVISION }}-
 
       - name: Selectively sync required Android 17 sources
         shell: bash
@@ -126,7 +129,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/aosp17/src/.repo/project-objects
-          key: aosp17-repo-${{ env.AOSP_REVISION }}-v1
+          key: aosp17-repo-${{ env.AOSP_REVISION }}-${{ hashFiles('aosp17-graphics*.xml', 'ci/aosp-projects.txt') }}
 
       - name: Restore Soong incremental intermediates
         uses: actions/cache/restore@v4
@@ -166,8 +169,29 @@ jobs:
             *) echo "Unknown target: $BUILD_TARGET" >&2; exit 64 ;;
           esac 2>&1 | tee "$GITHUB_WORKSPACE/soong-build.log"
 
+      - name: Validate reusable Soong intermediates
+        id: soong-cache-check
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          CACHE_DIR="$AOSP_TOP/src/out/soong/.intermediates"
+          if [[ ! -d "$CACHE_DIR" ]]; then
+            echo 'No Soong intermediates to preserve.'
+            exit 1
+          fi
+          SIZE=$(du -sb "$CACHE_DIR" | awk '{print $1}')
+          FILES=$(find "$CACHE_DIR" -type f | wc -l)
+          echo "soong_intermediates_bytes=$SIZE files=$FILES"
+          if (( SIZE == 0 || SIZE > 7516192768 || FILES == 0 )); then
+            echo 'Soong cache size/content outside allowed bounds; skip cache save.' >&2
+            exit 1
+          fi
+          find "$CACHE_DIR" -type f -print0 | sort -z | xargs -0 -r sha256sum | sha256sum | tee "$GITHUB_WORKSPACE/soong-intermediates.sha256"
+          echo "size_bytes=$SIZE" > "$GITHUB_WORKSPACE/soong-intermediates.integrity"
+
       - name: Save Soong incremental intermediates
-        if: always() && hashFiles('**/soong-build.log') != ''
+        if: always() && steps.soong-cache-check.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/aosp17/src/out/soong/.intermediates
@@ -215,4 +239,6 @@ jobs:
             repo-sync.log
             soong-build.log
             manifest-resolved.xml
+            soong-intermediates.sha256
+            soong-intermediates.integrity
             artifacts/

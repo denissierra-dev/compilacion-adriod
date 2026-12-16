@@ -21,10 +21,12 @@ external/libdrm
 external/abseil-cpp
 external/boringssl
 external/expat
+external/go-cmp
 external/golang-protobuf
 external/lz4
 external/selinux
 external/pogreb
+external/starlark-go
 external/zlib
 prebuilts/build-tools
 prebuilts/clang/host/linux-x86
