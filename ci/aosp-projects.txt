@@ -33,4 +33,5 @@ prebuilts/build-tools
 prebuilts/clang/host/linux-x86
 prebuilts/go/linux-x86
 prebuilts/jdk/jdk21
+kernel/configs
 toolchain/pgo-profiles
