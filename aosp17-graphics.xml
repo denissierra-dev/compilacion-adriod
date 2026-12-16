@@ -76,4 +76,8 @@
   <project name="platform/system/netd" path="system/netd" />
   <project name="platform/packages/modules/DnsResolver" path="packages/modules/DnsResolver" />
   <project name="platform/packages/apps/DocumentsUI" path="packages/apps/DocumentsUI" />
+  <project name="platform/system/bpf" path="system/bpf" />
+  <project name="platform/external/cronet" path="external/cronet" />
+  <project name="platform/packages/modules/NetworkStack" path="packages/modules/NetworkStack" />
+  <project name="platform/system/fs/fs_mgr" path="system/fs/fs_mgr" />
 </manifest>

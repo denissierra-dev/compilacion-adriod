@@ -64,3 +64,7 @@ system/extras
 system/netd
 packages/modules/DnsResolver
 packages/apps/DocumentsUI
+system/bpf
+external/cronet
+packages/modules/NetworkStack
+system/fs/fs_mgr
