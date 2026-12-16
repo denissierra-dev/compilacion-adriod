@@ -97,6 +97,8 @@
   <project name="platform/external/apache-xml" path="external/apache-xml" />
   <project name="platform/frameworks/hardware/interfaces" path="frameworks/hardware/interfaces" />
   <project name="platform/system/update_engine" path="system/update_engine" />
+  <!-- Providers referenced by the pinned sepolicy service-fuzzer registry. -->
+  <project name="platform/external/ot-br-posix" path="external/ot-br-posix" />
   <project name="platform/external/libbrillo" path="external/libbrillo" />
   <project name="platform/external/libchrome" path="external/libchrome" />
   <project name="platform/external/gflags" path="external/gflags" />
@@ -106,4 +108,10 @@
   <project name="platform/external/libevent" path="external/libevent" />
   <project name="platform/external/minijail" path="external/minijail" />
   <project name="platform/external/modp_b64" path="external/modp_b64" />
+  <project name="platform/hardware/st/nfc" path="hardware/st/nfc" />
+  <project name="platform/packages/modules/StatsD" path="packages/modules/StatsD" />
+  <project name="platform/system/connectivity/wificond" path="system/connectivity/wificond" />
+  <project name="platform/system/security" path="system/security" />
+  <project name="platform/system/usb" path="system/usb" />
+  <project name="platform/system/vold" path="system/vold" />
 </manifest>

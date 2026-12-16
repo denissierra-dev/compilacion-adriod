@@ -85,6 +85,13 @@ external/bouncycastle
 external/apache-xml
 frameworks/hardware/interfaces
 system/update_engine
+external/ot-br-posix
+hardware/st/nfc
+packages/modules/StatsD
+system/connectivity/wificond
+system/security
+system/usb
+system/vold
 external/libbrillo
 external/libchrome
 external/gflags

@@ -132,6 +132,31 @@ jobs:
           path: ${{ runner.temp }}/aosp17/src/.repo/project-objects
           key: aosp17-repo-${{ env.AOSP_REVISION }}-${{ hashFiles('aosp17-graphics*.xml', 'ci/aosp-projects.txt') }}
 
+      - name: Audit selected Android.bp dependency providers
+        id: static-graph-audit
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          MANIFEST=aosp17-graphics.xml
+          if [[ "$BUILD_TARGET" == hwc || "$BUILD_TARGET" == all ]]; then
+            MANIFEST=aosp17-graphics-hwc.xml
+          fi
+          python3 "$GITHUB_WORKSPACE/ci/audit_android_bp_graph.py" \
+            --top "$AOSP_TOP/src" \
+            --manifest "$GITHUB_WORKSPACE/$MANIFEST" \
+            --revision "$AOSP_REVISION" \
+            --output "$GITHUB_WORKSPACE/androidbp-graph-audit.json"
+          python3 - "$GITHUB_WORKSPACE/androidbp-graph-audit.json" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, sys
+          d=json.load(open(sys.argv[1]))
+          print('### Static Android.bp dependency audit')
+          print(f"- Revision: `{d['revision']}`; projects: {d['project_count']}; missing checkout roots: {len(d['missing_project_checkouts'])}")
+          print(f"- Android.bp: {d['android_bp_files_indexed']}; unique modules: {d['unique_module_names']}; module references: {d['reference_count']}")
+          print(f"- Static unresolved candidates: {len(d['static_unresolved_candidates'])}; fuzzer registrations without providers: {len(d['missing_fuzzer_providers'])}; unresolved AIDL imports: {len(d['unresolved_aidl_imports'])}")
+          print('- This inventory is diagnostic. The following official `m nothing` remains the graph pass/fail authority.')
+          PY
+
       - name: Restore Soong incremental intermediates
         uses: actions/cache/restore@v4
         with:
@@ -245,6 +270,7 @@ jobs:
             repo-sync.log
             soong-build.log
             manifest-resolved.xml
+            androidbp-graph-audit.json
             soong-intermediates.sha256
             soong-intermediates.integrity
             artifacts/
