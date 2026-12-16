@@ -60,6 +60,8 @@
   <project name="platform/external/starlark-go" path="external/starlark-go" />
   <project name="platform/external/zlib" path="external/zlib" />
   <project name="platform/prebuilts/build-tools" path="prebuilts/build-tools" />
+  <!-- Host test tools required by frameworks/native binder_sdk_test. -->
+  <project name="platform/prebuilts/cmake/linux-x86" path="prebuilts/cmake/linux-x86" />
   <project name="platform/prebuilts/clang/host/linux-x86" path="prebuilts/clang/host/linux-x86" />
   <project name="platform/prebuilts/go/linux-x86" path="prebuilts/go/linux-x86" />
   <project name="platform/prebuilts/jdk/jdk21" path="prebuilts/jdk/jdk21" />

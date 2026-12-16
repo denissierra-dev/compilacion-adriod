@@ -21,7 +21,7 @@ DEPENDENCY_PROPERTIES = {
     "defaults", "static_libs", "shared_libs", "whole_static_libs",
     "header_libs", "generated_headers", "generated_sources",
     "export_generated_headers", "export_generated_sources", "required",
-    "runtime_libs", "data_libs", "tools", "plugins", "licenses",
+    "runtime_libs", "data_libs", "data_bins", "tools", "plugins", "licenses",
     "default_applicable_licenses", "imports", "aidl_interfaces",
 }
 def tokenize(text: str) -> list[str]:

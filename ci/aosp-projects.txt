@@ -36,6 +36,7 @@ external/pogreb
 external/starlark-go
 external/zlib
 prebuilts/build-tools
+prebuilts/cmake/linux-x86
 prebuilts/clang/host/linux-x86
 prebuilts/go/linux-x86
 prebuilts/jdk/jdk21
