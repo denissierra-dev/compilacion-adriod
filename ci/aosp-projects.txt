@@ -75,3 +75,4 @@ packages/modules/Wifi
 art
 tools/test/desktop/mobly
 external/elfutils
+frameworks/libs/systemui

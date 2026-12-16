@@ -87,4 +87,5 @@
   <project name="platform/art" path="art" />
   <project name="platform/tools/test/desktop/mobly" path="tools/test/desktop/mobly" />
   <project name="platform/external/elfutils" path="external/elfutils" />
+  <project name="platform/frameworks/libs/systemui" path="frameworks/libs/systemui" />
 </manifest>
