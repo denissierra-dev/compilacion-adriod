@@ -2,6 +2,7 @@
 # `external/drm_hwcomposer` is added only for the HWC target.
 build/make
 build/release
+bionic
 build/blueprint
 build/soong
 frameworks/base
@@ -13,6 +14,7 @@ system/libbase
 system/libfmq
 system/libhidl
 system/libhwbinder
+system/libvintf
 system/logging
 system/sepolicy
 system/tools/aidl
@@ -20,6 +22,7 @@ system/tools/hidl
 system/tools/xsdc
 system/hardware/interfaces
 test/app_compat/csuite
+platform_testing
 external/minigbm
 external/libdrm
 external/abseil-cpp
