@@ -45,6 +45,7 @@
   <project name="platform/prebuilts/clang/host/linux-x86" path="prebuilts/clang/host/linux-x86" />
   <project name="platform/prebuilts/go/linux-x86" path="prebuilts/go/linux-x86" />
   <project name="platform/prebuilts/jdk/jdk21" path="prebuilts/jdk/jdk21" />
+  <project name="platform/prebuilts/siso" path="prebuilts/siso" />
   <project name="kernel/configs" path="kernel/configs" />
   <project name="toolchain/pgo-profiles" path="toolchain/pgo-profiles" />
 </manifest>
