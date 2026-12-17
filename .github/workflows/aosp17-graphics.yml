@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: echo "AOSP_TOP=$RUNNER_TEMP/aosp17" >> "$GITHUB_ENV"
 
-      - name: Verify frozen 436-project manifest
+      - name: Verify pinned graphics manifest (437 projects)
         shell: bash
         run: sha256sum --check ci/aosp17-graphics-manifest.sha256
 
@@ -125,8 +125,29 @@ jobs:
             exit 71
           fi
 
-      - name: Save official Android source object cache
+      - name: Check source cache archive budget
+        id: source-cache-budget
         if: success() && steps.source-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          CACHE_DIR="$AOSP_TOP/src/.repo/project-objects"
+          CACHE_BYTES=$(du -sb "$CACHE_DIR" | awk '{print $1}')
+          FREE_KIB=$(df -Pk "$GITHUB_WORKSPACE" | awk 'NR==2 {print $4}')
+          FREE_BYTES=$((FREE_KIB * 1024))
+          # Reserve at least 20 GiB for Soong and the requested HAL targets.
+          # The cache action creates a temporary archive no larger than its input tree.
+          RESERVE_BYTES=$((20 * 1024 * 1024 * 1024))
+          echo "source_cache_bytes=$CACHE_BYTES free_bytes=$FREE_BYTES build_reserve_bytes=$RESERVE_BYTES"
+          if (( FREE_BYTES <= CACHE_BYTES + RESERVE_BYTES )); then
+            echo 'save=false' >> "$GITHUB_OUTPUT"
+            echo "::notice::Skip source-cache archive: insufficient space for a temporary archive plus 20 GiB build reserve. Soong intermediates remain eligible for their separate cache/artifact save."
+          else
+            echo 'save=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save official Android source object cache
+        if: success() && steps.source-cache.outputs.cache-hit != 'true' && steps.source-cache-budget.outputs.save == 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:

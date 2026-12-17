@@ -1,5 +1,5 @@
 # Project paths from the official android-vts-17.2_r1 manifest.
-# `external/drm_hwcomposer` is added only for the HWC target.
+# Shared selective graph and graphics HAL closure.
 art
 bionic
 build/blueprint
@@ -122,6 +122,7 @@ external/libwebsockets
 external/libxkbcommon
 external/libxml2
 external/libyuv
+external/llvm
 external/lottie
 external/lua
 external/lz4
