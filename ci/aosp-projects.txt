@@ -455,3 +455,5 @@ external/XMP-Toolkit-SDK
 external/compiler-rt
 external/swiftshader
 external/rust/rutabaga_gfx
+external/arm-optimized-routines
+system/lfi

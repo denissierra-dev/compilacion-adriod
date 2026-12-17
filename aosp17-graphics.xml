@@ -18,6 +18,7 @@
     <linkfile src="bootstrap.bash" dest="bootstrap.bash" />
   </project>
   <project path="external/XMP-Toolkit-SDK" name="platform/external/XMP-Toolkit-SDK" groups="pdk" />
+  <project path="external/arm-optimized-routines" name="platform/external/arm-optimized-routines" groups="pdk" />
   <project path="external/compiler-rt" name="platform/external/compiler-rt" groups="pdk" />
   <project path="external/dlmalloc" name="platform/external/dlmalloc" groups="pdk" />
   <project path="external/rust/rutabaga_gfx" name="platform/external/rust/rutabaga_gfx" groups="pdk" />
@@ -36,6 +37,7 @@
   <project name="device/google/cuttlefish" path="device/google/cuttlefish" />
   <project name="device/generic/goldfish" path="device/generic/goldfish" />
   <project name="platform/external/wireless-regdb" path="external/wireless-regdb" />
+  <project path="system/lfi" name="platform/system/lfi" groups="pdk" />
   <project name="platform/system/librustutils" path="system/librustutils" />
   <project name="platform/packages/modules/common" path="packages/modules/common" />
   <project name="platform/packages/modules/adb" path="packages/modules/adb" groups="pdk" />
