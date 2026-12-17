@@ -21,6 +21,7 @@
   <project path="external/compiler-rt" name="platform/external/compiler-rt" groups="pdk" />
   <project path="external/dlmalloc" name="platform/external/dlmalloc" groups="pdk" />
   <project path="external/sandboxed-api" name="platform/external/sandboxed-api" groups="pdk" />
+  <project path="external/swiftshader" name="platform/external/swiftshader" groups="pdk" />
   <project name="platform/frameworks/base" path="frameworks/base" />
   <project name="platform/frameworks/av" path="frameworks/av" />
   <project name="platform/frameworks/native" path="frameworks/native" />
