@@ -20,6 +20,7 @@
   <project path="external/XMP-Toolkit-SDK" name="platform/external/XMP-Toolkit-SDK" groups="pdk" />
   <project path="external/compiler-rt" name="platform/external/compiler-rt" groups="pdk" />
   <project path="external/dlmalloc" name="platform/external/dlmalloc" groups="pdk" />
+  <project path="external/rust/rutabaga_gfx" name="platform/external/rust/rutabaga_gfx" groups="pdk" />
   <project path="external/sandboxed-api" name="platform/external/sandboxed-api" groups="pdk" />
   <project path="external/swiftshader" name="platform/external/swiftshader" groups="pdk" />
   <project name="platform/frameworks/base" path="frameworks/base" />
