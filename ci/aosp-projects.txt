@@ -64,6 +64,7 @@ tools/rootcanal
 tools/platform-compat
 prebuilts/sdk
 external/rust/android-crates-io
+external/sqlite
 system/linkerconfig
 packages/services/Car
 packages/modules/Connectivity
