@@ -244,6 +244,7 @@ system/gatekeeper
 system/gsid
 system/hardware/interfaces
 system/keymaster
+system/keymint
 system/libbase
 system/libcppbor
 system/libfmq

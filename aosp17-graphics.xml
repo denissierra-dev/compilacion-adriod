@@ -25,6 +25,7 @@
   <project name="platform/system/core" path="system/core" />
   <project name="platform/system/apex" path="system/apex" />
   <project name="platform/system/keymaster" path="system/keymaster" />
+  <project path="system/keymint" name="platform/system/keymint" groups="pdk" />
   <project name="platform/cts" path="cts" />
   <project name="device/google/cuttlefish" path="device/google/cuttlefish" />
   <project name="device/generic/goldfish" path="device/generic/goldfish" />
