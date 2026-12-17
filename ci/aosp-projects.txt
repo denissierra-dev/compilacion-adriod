@@ -157,6 +157,7 @@ external/pthreadpool
 external/rappor
 external/regex-re2
 external/rust/android-crates-io
+external/rust/crates/openssl
 external/rust/cxx
 external/ruy
 external/selinux

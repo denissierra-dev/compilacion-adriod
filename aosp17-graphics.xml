@@ -84,6 +84,7 @@
   <project name="tools/platform-compat" path="tools/platform-compat" />
   <project name="platform/prebuilts/sdk" path="prebuilts/sdk" />
   <project name="platform/external/rust/android-crates-io" path="external/rust/android-crates-io" />
+  <project path="external/rust/crates/openssl" name="platform/external/rust/crates/openssl" groups="pdk" />
   <project name="platform/external/sqlite" path="external/sqlite" />
   <project name="platform/external/grpc-grpc" path="external/grpc-grpc" />
   <project name="platform/external/libcap" path="external/libcap" />
