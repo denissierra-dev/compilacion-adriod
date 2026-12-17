@@ -37,6 +37,10 @@ jobs:
         shell: bash
         run: echo "AOSP_TOP=$RUNNER_TEMP/aosp17" >> "$GITHUB_ENV"
 
+      - name: Verify frozen 436-project manifest
+        shell: bash
+        run: sha256sum --check ci/aosp17-graphics-manifest.sha256
+
       - name: Measure runner and reclaim unrelated preinstalled SDK space
         shell: bash
         run: |
@@ -80,9 +84,6 @@ jobs:
           CPU_COUNT=$(nproc)
           if (( CPU_COUNT >= 4 && MEM_KIB >= 12582912 )); then JOBS=4; fi
           MANIFEST=aosp17-graphics.xml
-          if [[ "$BUILD_TARGET" == hwc || "$BUILD_TARGET" == all ]]; then
-            MANIFEST=aosp17-graphics-hwc.xml
-          fi
           echo "repo_sync_jobs=$JOBS; cpu=$CPU_COUNT; MemAvailableKiB=$MEM_KIB; manifest=$MANIFEST"
           echo "REPO_JOBS=$JOBS" >> "$GITHUB_ENV"
           repo init -u https://github.com/denissierra-dev/compilacion-adriod.git \
@@ -139,9 +140,6 @@ jobs:
         run: |
           set -euo pipefail
           MANIFEST=aosp17-graphics.xml
-          if [[ "$BUILD_TARGET" == hwc || "$BUILD_TARGET" == all ]]; then
-            MANIFEST=aosp17-graphics-hwc.xml
-          fi
           python3 "$GITHUB_WORKSPACE/ci/audit_android_bp_graph.py" \
             --top "$AOSP_TOP/src" \
             --manifest "$GITHUB_WORKSPACE/$MANIFEST" \
@@ -177,28 +175,36 @@ jobs:
           echo "soong_jobs=$JOBS; cpu=$CPU_COUNT; MemAvailableKiB=$MEM_KIB"
           source build/envsetup.sh
           lunch aosp_a23-trunk_staging-userdebug
-          case "$BUILD_TARGET" in
-            graph)
-              # Generate and validate the full Soong graph only. Do not build
-              # allocator, mapper, HWC or native product artifacts in this stage.
-              m -j"$JOBS" nothing
-              ;;
-            allocator)
-              m -j"$JOBS" android.hardware.graphics.allocator-service.minigbm
-              ;;
-            mapper)
-              m -j"$JOBS" mapper.minigbm
-              ;;
-            hwc)
-              m -j"$JOBS" android.hardware.graphics.composer3-service.drm
-              ;;
-            all)
-              m -j"$JOBS" android.hardware.graphics.allocator-service.minigbm
-              m -j"$JOBS" mapper.minigbm
-              m -j"$JOBS" android.hardware.graphics.composer3-service.drm
-              ;;
-            *) echo "Unknown target: $BUILD_TARGET" >&2; exit 64 ;;
-          esac 2>&1 | tee "$GITHUB_WORKSPACE/soong-build.log"
+          {
+            # The official graph check is the gate for every build selection.
+            # `target: all` explicitly authorizes compiling all three HALs after
+            # this succeeds, in the same runner and Soong output tree.
+            m -j"$JOBS" nothing
+            case "$BUILD_TARGET" in
+              graph)
+                # Graph validation only; do not build native HAL artifacts.
+                :
+                ;;
+              allocator)
+                m -j"$JOBS" android.hardware.graphics.allocator-service.minigbm
+                ;;
+              mapper)
+                m -j"$JOBS" mapper.minigbm
+                ;;
+              hwc)
+                m -j"$JOBS" android.hardware.composer.hwc3-service.drm
+                ;;
+              all)
+                m -j"$JOBS" android.hardware.graphics.allocator-service.minigbm
+                echo 'BUILD_SUCCESS=IAllocator' | tee -a "$GITHUB_WORKSPACE/build-success.txt"
+                m -j"$JOBS" mapper.minigbm
+                echo 'BUILD_SUCCESS=IMapper5' | tee -a "$GITHUB_WORKSPACE/build-success.txt"
+                m -j"$JOBS" android.hardware.composer.hwc3-service.drm
+                echo 'BUILD_SUCCESS=HWC3' | tee -a "$GITHUB_WORKSPACE/build-success.txt"
+                ;;
+              *) echo "Unknown target: $BUILD_TARGET" >&2; exit 64 ;;
+            esac
+          } 2>&1 | tee "$GITHUB_WORKSPACE/soong-build.log"
 
       - name: Validate reusable Soong intermediates
         id: soong-cache-check
@@ -236,11 +242,28 @@ jobs:
           ART="$GITHUB_WORKSPACE/artifacts"
           mkdir -p "$ART/bin" "$ART/intermediates"
           TOP="$AOSP_TOP/src"
-          find "$TOP/out/target/product/a23/vendor/bin/hw" \
-            -maxdepth 1 -type f -name '*graphics*' -exec cp -a {} "$ART/bin/" \; 2>/dev/null || true
-          find "$TOP/out/soong/.intermediates/external/minigbm" \
-            -type f \( -name 'android.hardware.graphics.allocator-service.minigbm' \
-            -o -name 'mapper.minigbm.so' \) -exec cp -a --parents {} "$ART/intermediates/" \; 2>/dev/null || true
+          for OUTPUT in \
+            "$TOP/out/target/product/a23/vendor/bin/hw/android.hardware.graphics.allocator-service.minigbm" \
+            "$TOP/out/target/product/a23/vendor/lib64/hw/mapper.minigbm.so" \
+            "$TOP/out/target/product/a23/vendor/bin/hw/android.hardware.composer.hwc3-service.drm"; do
+            if [[ -f "$OUTPUT" ]]; then cp -a "$OUTPUT" "$ART/bin/"; fi
+          done
+          for BASE in "$TOP/out/soong/.intermediates/external/minigbm" \
+            "$TOP/out/soong/.intermediates/external/drm_hwcomposer"; do
+            if [[ -d "$BASE" ]]; then
+              find "$BASE" -type f \( \
+                -name 'android.hardware.graphics.allocator-service.minigbm' -o \
+                -name 'mapper.minigbm.so' -o \
+                -name 'android.hardware.composer.hwc3-service.drm' \
+              \) -exec cp -a --parents {} "$ART/intermediates/" \;
+            fi
+          done
+          if [[ -f "$GITHUB_WORKSPACE/build-success.txt" ]]; then
+            cp "$GITHUB_WORKSPACE/build-success.txt" "$ART/"
+          fi
+          cp "$GITHUB_WORKSPACE/aosp17-graphics.xml" "$ART/" 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/ci/aosp-projects.txt" "$ART/" 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/ci/aosp17-graphics-manifest.sha256" "$ART/" 2>/dev/null || true
           {
             echo "revision=$AOSP_REVISION"
             echo "target=$BUILD_TARGET"
@@ -252,7 +275,8 @@ jobs:
           } > "$ART/runner-resources.txt"
           : > "$ART/build-input-logs.SHA256SUMS"
           for INPUT in "$GITHUB_WORKSPACE/manifest-resolved.xml" \
-            "$GITHUB_WORKSPACE/repo-sync.log" "$GITHUB_WORKSPACE/soong-build.log"; do
+            "$GITHUB_WORKSPACE/repo-sync.log" "$GITHUB_WORKSPACE/soong-build.log" \
+            "$GITHUB_WORKSPACE/build-success.txt"; do
             if [[ -f "$INPUT" ]]; then sha256sum "$INPUT" >> "$ART/build-input-logs.SHA256SUMS"; fi
           done
           find "$ART" -type f ! -name 'SHA256SUMS' \

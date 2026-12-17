@@ -19,13 +19,14 @@ from pathlib import Path
 
 REVISION = "android-vts-17.2_r1"
 TAG = f"refs/tags/{REVISION}"
-WANTED_NAMES = {"Android.bp", "Android.mk", "service_fuzzer_bindings.go"}
+WANTED_NAMES = {"Android.mk", "service_fuzzer_bindings.go"}
+METADATA_SCOPE_VERSION = 2
 RESERVE_BYTES = 4 * 1024**3
 
 
 def is_metadata(path: str) -> bool:
     name = path.rsplit("/", 1)[-1]
-    return name in WANTED_NAMES or name.endswith(".aidl")
+    return name in WANTED_NAMES or name.endswith((".aidl", ".bp"))
 
 
 def git(args: list[str], *, cwd: Path | None = None) -> str:
@@ -73,10 +74,19 @@ def load_or_init_index(index_file: Path, gitiles_checkpoint: Path, projects: lis
             state["project_signature"] = signature
             state["project_count"] = len(projects)
             state.setdefault("added_projects", []).extend(sorted(set(signature) - set(saved_signature)))
+        if state.get("metadata_scope_version") != METADATA_SCOPE_VERSION:
+            old_scope_version = state.get("metadata_scope_version")
+            state["metadata_scope_version"] = METADATA_SCOPE_VERSION
+            state.setdefault("scope_migrations", []).append({
+                "from": old_scope_version,
+                "to": METADATA_SCOPE_VERSION,
+                "reason": "include all *.bp files, not only Android.bp",
+            })
         return state
     legacy = json.loads(gitiles_checkpoint.read_text()) if gitiles_checkpoint.exists() else {}
     state = {
         "revision": REVISION,
+        "metadata_scope_version": METADATA_SCOPE_VERSION,
         "project_signature": signature,
         "project_count": len(projects),
         "completed_projects": {},
@@ -170,6 +180,9 @@ def run(args):
     index_file = out / "partial-metadata-index.json"
     old_index = out / "gitiles-index.json"
     state = load_or_init_index(index_file, old_index, projects)
+    started_at = time.monotonic()
+    initial_metadata_bytes = sum(x.get("bytes", 0) for x in state.get("fetched", []))
+    initial_used_bytes = shutil.disk_usage(out).used
     signature = sorted((p["name"], p["path"]) for p in projects)
     if sorted(map(tuple, state["project_signature"])) != signature:
         raise ValueError("project signature mismatch")
@@ -185,11 +198,38 @@ def run(args):
     for start in range(0, len(projects), args.batch_size):
         batch = projects[start:start + args.batch_size]
         for project in batch:
+            elapsed = time.monotonic() - started_at
+            metadata_bytes = sum(x.get("bytes", 0) for x in state.get("fetched", []))
+            filesystem_growth = max(0, shutil.disk_usage(out).used - initial_used_bytes)
+            reasons = []
+            if args.max_seconds and elapsed >= args.max_seconds:
+                reasons.append("time budget")
+            if (args.max_new_metadata_bytes and
+                    metadata_bytes - initial_metadata_bytes >= args.max_new_metadata_bytes):
+                reasons.append("new metadata byte budget")
+            if args.max_partial_clone_bytes and filesystem_growth >= args.max_partial_clone_bytes:
+                reasons.append("filesystem growth budget")
+            if reasons:
+                state["budget_stop"] = {
+                    "reasons": reasons,
+                    "elapsed_seconds": round(elapsed, 2),
+                    "new_metadata_bytes": metadata_bytes - initial_metadata_bytes,
+                    "filesystem_growth_bytes": filesystem_growth,
+                    "next_project": project["name"],
+                }
+                save(index_file, state)
+                print(json.dumps({"budget_stop": state["budget_stop"],
+                                  "completed_projects": len(state.get("completed_projects", {})),
+                                  "project_count": len(projects), "index": str(index_file)}, indent=2),
+                      flush=True)
+                return
             repo = project["name"]
             path = project["path"]
             prior = state.get("completed_projects", {}).get(repo)
             records = fetched_by_repo.get(repo, [])
-            if prior and prior.get("path") == path and prior.get("metadata_paths") == len(records):
+            if (prior and prior.get("path") == path
+                    and prior.get("metadata_scope_version") == METADATA_SCOPE_VERSION
+                    and prior.get("metadata_paths") == len(records)):
                 # The checkpoint already contains the exact file list, byte counts,
                 # SHA-256 values and verified Git blob OIDs. Verify the materialized
                 # files still exist with the recorded lengths, then avoid re-fetching
@@ -212,25 +252,43 @@ def run(args):
                     raise RuntimeError(f"Gitiles/partial-clone path mismatch for completed project {repo}: "
                                        f"gitiles-only={len(indexed-set(path_oids))} partial-only={len(set(path_oids)-indexed)}")
             state["completed_projects"][repo] = {"path": path, "method": method, "head": head,
+                                                  "metadata_scope_version": METADATA_SCOPE_VERSION,
                                                   "metadata_paths": len(path_oids), "tree_enumerated": True}
             tasks = []
             for rel, oid in path_oids.items():
                 key = (repo, path, rel)
                 target = out / path / rel
+                if key in already and target.is_file():
+                    continue
+                if target.is_file():
+                    # Reuse metadata copied from another verified partial-clone
+                    # checkpoint when the content matches the pinned Git blob.
+                    actual_oid = subprocess.check_output(
+                        ["git", "hash-object", str(target)], text=True).strip()
+                    if actual_oid == oid:
+                        state["fetched"].append({
+                            "repo": repo, "project": path, "path": rel,
+                            "bytes": target.stat().st_size,
+                            "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+                            "git_blob_oid": oid,
+                            "reused_materialized_file": True,
+                        })
+                        fetched_by_repo.setdefault(repo, []).append(state["fetched"][-1])
+                        already.add(key)
+                        continue
                 if key not in already or not target.is_file():
                     tasks.append((project, rel, oid))
-            save(index_file, state)
             try:
                 fetch_started = time.monotonic()
                 contents = fetch_blob_batch(clone, [oid for _, _, oid in tasks])
                 fetch_elapsed = round(time.monotonic() - fetch_started, 3)
-                state.setdefault("git_fetch_batches", []).append({
-                    "repo": repo, "unique_blob_oids": len(contents),
-                    "bytes": sum(len(data) for data in contents.values()),
-                    "elapsed_seconds": fetch_elapsed,
-                })
-                save(index_file, state)
-                for task_index, (_, rel, oid) in enumerate(tasks, 1):
+                if contents:
+                    state.setdefault("git_fetch_batches", []).append({
+                        "repo": repo, "unique_blob_oids": len(contents),
+                        "bytes": sum(len(data) for data in contents.values()),
+                        "elapsed_seconds": fetch_elapsed,
+                    })
+                for _, rel, oid in tasks:
                     data = contents[oid]
                     target = out / path / rel
                     target.parent.mkdir(parents=True, exist_ok=True)
@@ -240,15 +298,15 @@ def run(args):
                                               "git_blob_oid": oid})
                     fetched_by_repo.setdefault(repo, []).append(state["fetched"][-1])
                     already.add((repo, path, rel))
-                    if task_index % 500 == 0:
-                        save(index_file, state)
-                save(index_file, state)
             except Exception as exc:
                 state["errors"].append({"repo": repo, "error": str(exc)})
                 state["failed_blobs"] = [[repo, path, rel] for _, rel, _ in tasks]
                 save(index_file, state)
                 raise RuntimeError(f"Git blob batch failed for {repo}; resume from {index_file}: {exc}") from exc
             state["failed_blobs"] = []
+            # One atomic checkpoint per project. Files written before a crash
+            # but not yet indexed are safely reused on resume after their Git
+            # blob OIDs are rechecked against the pinned tree.
             save(index_file, state)
             print(f"projects={start + batch.index(project) + 1}/{len(projects)} "
                   f"project={repo} metadata_paths={len(path_oids)} fetched_total={len(state['fetched'])} "
@@ -270,6 +328,12 @@ def main():
     parser.add_argument("--batch-size", type=int, default=2)
     parser.add_argument("--blob-workers", type=int, default=1, help="retained for CLI compatibility; Git fetch batches are not threaded")
     parser.add_argument("--extra-project", action="append", default=[], help="official repo-name=checkout-path")
+    parser.add_argument("--max-seconds", type=int, default=0,
+                        help="stop cleanly at a project boundary after this many seconds; 0 is unlimited")
+    parser.add_argument("--max-new-metadata-bytes", type=int, default=0,
+                        help="maximum additional materialized metadata bytes; 0 is unlimited")
+    parser.add_argument("--max-partial-clone-bytes", type=int, default=0,
+                        help="maximum additional partial-clone file bytes; 0 is unlimited")
     args = parser.parse_args()
     if args.batch_size < 1 or args.blob_workers < 1 or args.blob_workers > 8:
         parser.error("batch-size must be positive and blob-workers must be 1..8")
