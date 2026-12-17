@@ -73,6 +73,7 @@
   <project name="platform/external/mesa3d" path="external/mesa3d" />
   <project name="platform/external/wpa_supplicant_8" path="external/wpa_supplicant_8" />
   <project name="platform/tools/lint_checks" path="tools/lint_checks" />
+  <project name="platform/tools/rootcanal" path="tools/rootcanal" />
   <!-- Soong host tool required by platform compatibility config generation. -->
   <project name="tools/platform-compat" path="tools/platform-compat" />
   <!-- Providers required by the previous official m nothing graph attempt. -->

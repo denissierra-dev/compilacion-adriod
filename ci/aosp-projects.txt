@@ -60,6 +60,7 @@ external/avb
 external/mesa3d
 external/wpa_supplicant_8
 tools/lint_checks
+tools/rootcanal
 tools/platform-compat
 prebuilts/sdk
 system/linkerconfig
