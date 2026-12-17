@@ -80,6 +80,8 @@
   <project name="platform/prebuilts/sdk" path="prebuilts/sdk" />
   <project name="platform/external/rust/android-crates-io" path="external/rust/android-crates-io" />
   <project name="platform/external/sqlite" path="external/sqlite" />
+  <project name="platform/external/grpc-grpc" path="external/grpc-grpc" />
+  <project name="platform/external/libcap" path="external/libcap" />
   <project name="platform/system/linkerconfig" path="system/linkerconfig" />
   <project name="platform/packages/services/Car" path="packages/services/Car" />
   <project name="platform/packages/modules/Connectivity" path="packages/modules/Connectivity" />

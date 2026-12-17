@@ -65,6 +65,8 @@ tools/platform-compat
 prebuilts/sdk
 external/rust/android-crates-io
 external/sqlite
+external/grpc-grpc
+external/libcap
 system/linkerconfig
 packages/services/Car
 packages/modules/Connectivity
