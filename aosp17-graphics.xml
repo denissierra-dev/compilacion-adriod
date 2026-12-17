@@ -129,6 +129,10 @@
   <project name="platform/external/guava" path="external/guava" />
   <project name="platform/frameworks/proto_logging" path="frameworks/proto_logging" />
   <project name="platform/prebuilts/misc" path="prebuilts/misc" />
+  <project path="prebuilts/vndk/v31" name="platform/prebuilts/vndk/v31" groups="pdk" clone-depth="1" />
+  <project path="prebuilts/vndk/v32" name="platform/prebuilts/vndk/v32" groups="pdk" clone-depth="1" />
+  <project path="prebuilts/vndk/v33" name="platform/prebuilts/vndk/v33" groups="pdk" clone-depth="1" />
+  <project path="prebuilts/vndk/v34" name="platform/prebuilts/vndk/v34" groups="pdk" clone-depth="1" />
   <project name="platform/system/linkerconfig" path="system/linkerconfig" />
   <project name="platform/packages/services/Car" path="packages/services/Car" />
   <project name="platform/packages/modules/Connectivity" path="packages/modules/Connectivity" />

@@ -231,6 +231,10 @@ prebuilts/cmake/linux-x86
 prebuilts/go/linux-x86
 prebuilts/jdk/jdk21
 prebuilts/misc
+prebuilts/vndk/v31
+prebuilts/vndk/v32
+prebuilts/vndk/v33
+prebuilts/vndk/v34
 prebuilts/rust
 prebuilts/rust-toolchain/linux-x86
 prebuilts/sdk
