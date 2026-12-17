@@ -74,6 +74,9 @@
   <project name="platform/tools/lint_checks" path="tools/lint_checks" />
   <!-- Soong host tool required by platform compatibility config generation. -->
   <project name="tools/platform-compat" path="tools/platform-compat" />
+  <!-- Providers required by the previous official m nothing graph attempt. -->
+  <project name="platform/prebuilts/sdk" path="prebuilts/sdk" />
+  <project name="platform/system/linkerconfig" path="system/linkerconfig" />
   <project name="platform/packages/services/Car" path="packages/services/Car" />
   <project name="platform/packages/modules/Connectivity" path="packages/modules/Connectivity" />
   <project name="platform/system/extras" path="system/extras" />

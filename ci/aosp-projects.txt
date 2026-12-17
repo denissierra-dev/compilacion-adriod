@@ -60,6 +60,8 @@ external/mesa3d
 external/wpa_supplicant_8
 tools/lint_checks
 tools/platform-compat
+prebuilts/sdk
+system/linkerconfig
 packages/services/Car
 packages/modules/Connectivity
 system/extras
