@@ -350,6 +350,7 @@ external/libwebm
 external/libxaac
 external/mbedtls
 external/mksh
+external/musl
 external/mobly-bundled-snippets
 external/mockito-kotlin
 external/nanopb-c
@@ -441,6 +442,7 @@ system/tools/mkbootimg
 test/mlts/benchmark
 test/mlts/models
 test/robolectric-extensions
+tools/dexter
 tools/apksig
 tools/loganalysis
 tools/metalava

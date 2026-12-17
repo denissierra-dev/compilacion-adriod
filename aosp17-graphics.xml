@@ -99,6 +99,7 @@
   <project name="platform/libnativehelper" path="libnativehelper" />
   <project name="platform/system/libprocinfo" path="system/libprocinfo" />
   <project name="platform/external/lzma" path="external/lzma" />
+  <project path="external/musl" name="platform/external/musl" groups="pdk" />
   <project name="platform/external/zstd" path="external/zstd" />
   <project name="platform/external/libxml2" path="external/libxml2" />
   <project name="platform/system/testing/gtest_extras" path="system/testing/gtest_extras" />
@@ -454,6 +455,7 @@
   <project path="test/mlts/models" name="platform/test/mlts/models" groups="pdk" />
   <project path="test/robolectric-extensions" name="platform/test/robolectric-extensions" groups="pdk-cw-fs,pdk-fs,sysui-studio" />
   <project path="tools/apksig" name="platform/tools/apksig" groups="pdk,tradefed" />
+  <project path="tools/dexter" name="platform/tools/dexter" groups="tools,pdk-cw-fs,pdk-fs" />
   <project path="tools/loganalysis" name="platform/tools/loganalysis" groups="nopresubmit,pdk,tradefed" />
   <project path="tools/metalava" name="platform/tools/metalava" groups="pdk,tools" />
   <project path="tools/trebuchet" name="platform/tools/trebuchet" groups="tools,cts,pdk,pdk-cw-fs,pdk-fs" />
