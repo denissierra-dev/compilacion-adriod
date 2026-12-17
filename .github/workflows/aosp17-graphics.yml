@@ -125,6 +125,16 @@ jobs:
             exit 71
           fi
 
+      - name: Declare LLVM Soong environment inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/ci/declare_llvm_soong_environment.py" "$AOSP_TOP/src"
+          grep -Fx 'DISABLE_LLVM_DEVICE_BUILDS' "$AOSP_TOP/src/build/soong/soong_used_env_vars.txt"
+          grep -Fx 'FORCE_BUILD_LLVM_COMPONENTS' "$AOSP_TOP/src/build/soong/soong_used_env_vars.txt"
+          grep -Fx 'FORCE_BUILD_LLVM_DEBUG' "$AOSP_TOP/src/build/soong/soong_used_env_vars.txt"
+          grep -Fx 'FORCE_BUILD_LLVM_DISABLE_NDEBUG' "$AOSP_TOP/src/build/soong/soong_used_env_vars.txt"
+
       - name: Check source cache archive budget
         id: source-cache-budget
         if: success() && steps.source-cache.outputs.cache-hit != 'true'
