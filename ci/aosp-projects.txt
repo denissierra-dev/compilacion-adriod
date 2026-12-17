@@ -449,3 +449,5 @@ tools/metalava
 tools/trebuchet
 trusty/kernel
 trusty/user/base
+external/dlmalloc
+external/sandboxed-api

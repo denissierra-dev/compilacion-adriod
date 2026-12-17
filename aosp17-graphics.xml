@@ -17,6 +17,8 @@
     <linkfile src="root.bp" dest="Android.bp" />
     <linkfile src="bootstrap.bash" dest="bootstrap.bash" />
   </project>
+  <project path="external/dlmalloc" name="platform/external/dlmalloc" groups="pdk" />
+  <project path="external/sandboxed-api" name="platform/external/sandboxed-api" groups="pdk" />
   <project name="platform/frameworks/base" path="frameworks/base" />
   <project name="platform/frameworks/av" path="frameworks/av" />
   <project name="platform/frameworks/native" path="frameworks/native" />
