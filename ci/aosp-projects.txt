@@ -28,6 +28,7 @@ external/brotli
 external/bsdiff
 external/bzip2
 external/cbor-java
+external/clang
 external/cn-cbor
 external/cpuinfo
 external/cronet
