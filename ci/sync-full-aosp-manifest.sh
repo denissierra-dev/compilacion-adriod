@@ -20,9 +20,9 @@ cd "$AOSP_TOP"
 
 "$REPO" init -u https://android.googlesource.com/platform/manifest \
   -b android-vts-17.2_r1 --depth=1
-"$REPO" manifest -r -o "$OPENANDROID_ROOT/logs/full-manifest-resolved.xml"
+"$REPO" manifest -o "$OPENANDROID_ROOT/logs/full-manifest-input.xml"
 
-python3 - "$OPENANDROID_ROOT/logs/full-manifest-resolved.xml" "$AOSP_TOP" \
+python3 - "$OPENANDROID_ROOT/logs/full-manifest-input.xml" "$AOSP_TOP" \
   "$OPENANDROID_ROOT/logs/full-manifest-pending.txt" <<'PY'
 import pathlib
 import sys
