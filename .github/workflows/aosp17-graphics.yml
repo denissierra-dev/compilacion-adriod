@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: echo "AOSP_TOP=$RUNNER_TEMP/aosp17" >> "$GITHUB_ENV"
 
-      - name: Verify pinned graphics manifest (437 projects)
+      - name: Verify pinned graphics manifest (440 projects)
         shell: bash
         run: sha256sum --check ci/aosp17-graphics-manifest.sha256
 
@@ -211,9 +211,33 @@ jobs:
             # `target: all` explicitly authorizes compiling all three HALs after
             # this succeeds, in the same runner and Soong output tree.
             m -j"$JOBS" nothing
+            GRAPH_DIR="$AOSP_TOP/src/out/soong"
+            GRAPH_STATUS=PASS
+            if m -j"$JOBS" json-module-graph; then
+              if [[ -s "$GRAPH_DIR/module-graph.json" && -s "$GRAPH_DIR/module-actions.json" ]]; then
+                sha256sum "$GRAPH_DIR/module-graph.json" "$GRAPH_DIR/module-actions.json" \
+                  > "$GITHUB_WORKSPACE/soong-module-graph.SHA256SUMS"
+                printf 'status=PASS\nmodule_graph_bytes=%s\nmodule_actions_bytes=%s\n' \
+                  "$(stat -c '%s' "$GRAPH_DIR/module-graph.json")" \
+                  "$(stat -c '%s' "$GRAPH_DIR/module-actions.json")" \
+                  > "$GITHUB_WORKSPACE/soong-module-graph.status"
+                echo 'SOONG_JSON_GRAPH=PASS'
+              else
+                GRAPH_STATUS=FAIL
+                printf 'status=FAIL\nreason=Soong reported success but one or both JSON outputs are missing or empty\n' \
+                  > "$GITHUB_WORKSPACE/soong-module-graph.status"
+                echo 'SOONG_JSON_GRAPH=FAIL outputs missing/empty; continuing to HAL builds'
+              fi
+            else
+              GRAPH_RC=$?
+              GRAPH_STATUS=FAIL
+              printf 'status=FAIL\nexit_code=%s\n' "$GRAPH_RC" \
+                > "$GITHUB_WORKSPACE/soong-module-graph.status"
+              echo "SOONG_JSON_GRAPH=FAIL exit=$GRAPH_RC; continuing to HAL builds"
+            fi
             case "$BUILD_TARGET" in
               graph)
-                # Graph validation only; do not build native HAL artifacts.
+                # Graph validation and JSON export only; do not build HALs.
                 :
                 ;;
               allocator)
@@ -235,6 +259,10 @@ jobs:
                 ;;
               *) echo "Unknown target: $BUILD_TARGET" >&2; exit 64 ;;
             esac
+            if [[ "$GRAPH_STATUS" != PASS ]]; then
+              echo 'Soong JSON graph export failed; preceding HAL build attempts are retained.'
+              exit 78
+            fi
           } 2>&1 | tee "$GITHUB_WORKSPACE/soong-build.log"
 
       - name: Validate reusable Soong intermediates
@@ -271,13 +299,20 @@ jobs:
         run: |
           set -euo pipefail
           ART="$GITHUB_WORKSPACE/artifacts"
-          mkdir -p "$ART/bin" "$ART/intermediates"
+          mkdir -p "$ART/bin" "$ART/intermediates" "$ART/soong-graph"
           TOP="$AOSP_TOP/src"
           for OUTPUT in \
             "$TOP/out/target/product/a23/vendor/bin/hw/android.hardware.graphics.allocator-service.minigbm" \
             "$TOP/out/target/product/a23/vendor/lib64/hw/mapper.minigbm.so" \
             "$TOP/out/target/product/a23/vendor/bin/hw/android.hardware.composer.hwc3-service.drm"; do
             if [[ -f "$OUTPUT" ]]; then cp -a "$OUTPUT" "$ART/bin/"; fi
+          done
+          for GRAPH in module-graph.json module-actions.json; do
+            SOURCE="$TOP/out/soong/$GRAPH"
+            if [[ -s "$SOURCE" ]]; then cp -a "$SOURCE" "$ART/soong-graph/"; fi
+          done
+          for STATUS in soong-module-graph.status soong-module-graph.SHA256SUMS; do
+            if [[ -f "$GITHUB_WORKSPACE/$STATUS" ]]; then cp -a "$GITHUB_WORKSPACE/$STATUS" "$ART/soong-graph/"; fi
           done
           for BASE in "$TOP/out/soong/.intermediates/external/minigbm" \
             "$TOP/out/soong/.intermediates/external/drm_hwcomposer"; do
