@@ -439,4 +439,5 @@ tools/apksig
 tools/loganalysis
 tools/metalava
 tools/trebuchet
+trusty/kernel
 trusty/user/base

@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: echo "AOSP_TOP=$RUNNER_TEMP/aosp17" >> "$GITHUB_ENV"
 
-      - name: Verify pinned graphics manifest (440 projects)
+      - name: Verify pinned graphics manifest (441 projects)
         shell: bash
         run: sha256sum --check ci/aosp17-graphics-manifest.sha256
 
