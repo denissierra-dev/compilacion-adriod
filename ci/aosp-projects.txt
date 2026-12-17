@@ -210,6 +210,7 @@ kernel/configs
 libcore
 libnativehelper
 packages/apps/DocumentsUI
+packages/modules/adb
 packages/modules/Bluetooth
 packages/modules/Connectivity
 packages/modules/DnsResolver
@@ -382,6 +383,7 @@ external/wmediumd
 external/wycheproof
 external/xz-embedded
 external/zxing
+frameworks/compile/libbcc
 frameworks/compile/slang
 frameworks/ex
 frameworks/libs/service_entitlement

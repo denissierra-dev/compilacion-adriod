@@ -31,6 +31,7 @@
   <project name="platform/external/wireless-regdb" path="external/wireless-regdb" />
   <project name="platform/system/librustutils" path="system/librustutils" />
   <project name="platform/packages/modules/common" path="packages/modules/common" />
+  <project name="platform/packages/modules/adb" path="packages/modules/adb" groups="pdk" />
   <project name="platform/packages/modules/Bluetooth" path="packages/modules/Bluetooth" />
   <project name="platform/packages/modules/NeuralNetworks" path="packages/modules/NeuralNetworks" />
   <project name="platform/prebuilts/rust" path="prebuilts/rust" />
@@ -394,6 +395,7 @@
   <project path="external/wycheproof" name="platform/external/wycheproof" groups="pdk" />
   <project path="external/xz-embedded" name="platform/external/xz-embedded" groups="pdk" />
   <project path="external/zxing" name="platform/external/zxing" groups="pdk" />
+  <project path="frameworks/compile/libbcc" name="platform/frameworks/compile/libbcc" groups="pdk" />
   <project path="frameworks/compile/slang" name="platform/frameworks/compile/slang" groups="pdk" />
   <project path="frameworks/ex" name="platform/frameworks/ex" groups="pdk-cw-fs,pdk-fs" />
   <project path="frameworks/libs/service_entitlement" name="platform/frameworks/libs/service_entitlement" groups="pdk" />
